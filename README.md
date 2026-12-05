@@ -1,5 +1,11 @@
 # SJN Grammar
 
+The multi-tenant SJN platform is available for local development. It includes
+a developer console, PostgreSQL schema registry, workspace keys, pinned deployments,
+native workers, SDKs and evaluations. The live domain serves the earlier playground
+described below. See the [platform setup and SDK examples](docs/product/runbook.md)
+and [verification status](docs/product/IMPLEMENTATION_STATUS.md).
+
 **Turn source text into structured JSON, then check it against your schema.**
 
 [Open the workspace](https://sjn.sarveshpv.com) · [Deployment guide](docs/shipping.md) · [Security policy](SECURITY.md)

@@ -1,0 +1,54 @@
+name: sjn-platform
+x-platform: &platform
+  build:
+    context: .
+    dockerfile: infrastructure/platform.Dockerfile
+  environment:
+    SJN_DATABASE_URL: postgresql://sjn:${SJN_DB_PASSWORD:?set a URL-safe local database password}@db/sjn
+    SJN_CREDENTIAL_KEY: ${SJN_CREDENTIAL_KEY:?set a Fernet key}
+    SJN_AUTH_ISSUER: ${SJN_AUTH_ISSUER:?set the Supabase auth issuer}
+    SJN_KEY_MODE: ${SJN_KEY_MODE:-test}
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sjn
+      POSTGRES_PASSWORD: ${SJN_DB_PASSWORD:?required}
+      POSTGRES_DB: sjn
+    volumes: [sjn-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U sjn -d sjn"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *platform
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["python","-m","sjn_platform.database"]
+  api:
+    <<: *platform
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8010:8010"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8010/health/ready',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  evaluations:
+    <<: *platform
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: ["python","-m","sjn_platform.worker"]
+  web:
+    build:
+      context: apps/web
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?set Supabase project URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:?set a public browser key}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  sjn-db:

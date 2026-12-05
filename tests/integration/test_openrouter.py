@@ -19,7 +19,7 @@ def test_hosted_request_and_playground_validation(monkeypatch):
         def __exit__(self, *args):
             pass
 
-        def read(self):
+        def read(self, maximum):
             return json.dumps(
                 {
                     "choices": [

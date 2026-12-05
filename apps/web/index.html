@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SJN · Developer console</title></head>
+<body><header><div class="brand"><strong>SJN</strong><span>Developer console</span></div><div class="account"><label id="workspace-label" hidden>Workspace <select id="spaces"></select></label><button id="logout" hidden>Sign out</button></div></header>
+<main>
+<section id="entry"><div class="intro"><h1>Make AI outputs dependable.</h1><p>Publish a schema, pin it to a deployment, and validate every response against that contract.</p></div>
+<form id="auth"><h2>Developer access</h2><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password"></label>
+<div class="actions"><button value="login" class="primary">Sign in</button><button value="register">Create account</button><button value="reset">Reset password</button></div></form></section>
+<form id="recovery" hidden><h1>Choose a new password</h1><label>New password<input type="password" name="password" autocomplete="new-password" minlength="12" required></label><button class="primary">Update password</button></form>
+<section id="console" hidden><div class="title"><h1 id="space-title">Workspaces</h1><button id="add-workspace">New workspace</button></div>
+<form id="create-space" hidden><label>Workspace name<input name="name" required maxlength="100"></label><button class="primary">Create workspace</button></form>
+<div id="resources" hidden><nav aria-label="Console sections"></nav><section id="view"></section></div></section>
+<p role="status" id="notice" aria-live="polite"></p></main><script type="module" src="/src/main.ts"></script></body></html>

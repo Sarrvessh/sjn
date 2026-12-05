@@ -34,10 +34,12 @@ font-size:14px;margin:16px 0 0}footer{padding:24px 6vw;color:#4d635b;font-size:1
 @media(max-width:760px){main{grid-template-columns:1fr;gap:32px;padding:40px 24px}
 form{padding:24px}h1{font-size:40px}header{padding:20px 24px}}
 </style></head><body><header>SJN<span>Grammar</span></header><main>
-<section><h1>Good structure.<br>Starts here.</h1><p>Turn source material into structured JSON,
+<section><h1>Good structure.<br>Starts here.</h1>
+<p>Turn source material into structured JSON,
 with schema checks built into your workflow.</p></section>
 <form method="post" action="/playground/login"><h2>Enter your workspace</h2>
-<p>This workspace is password protected.</p><label for="password">Workspace password</label>
+<p>This workspace is password protected.</p>
+<label for="password">Workspace password</label>
 <input id="password" type="password" name="password" autocomplete="current-password"
 required autofocus aria-describedby="help">"""
         + message
@@ -49,6 +51,9 @@ Need access? Ask the workspace owner for the password.</p></form></main>
         headers={
             "Cache-Control": "no-store",
             "X-Frame-Options": "DENY",
-            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+            "Content-Security-Policy": (
+                "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; "
+                "frame-ancestors 'none'; base-uri 'none'"
+            ),
         },
     )

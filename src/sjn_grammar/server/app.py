@@ -11,6 +11,7 @@ from urllib.parse import parse_qs
 
 from fastapi import FastAPI, Request, Response
 from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from sjn_grammar import (
     Backend,
@@ -225,40 +226,48 @@ def _check_size(value: str, maximum: int, field: str) -> None:
         )
 
 
+class _PreviewAccess:
+    def __init__(self, app: ASGIApp, password: str) -> None:
+        self.app = app
+        self.expected = hmac.new(password.encode(), b"sjn-session", hashlib.sha256)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        path = scope.get("path", "")
+        if (
+            scope["type"] != "http"
+            or not path.startswith(("/playground/", "/v1/"))
+            or path == "/playground/login"
+        ):
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        cookie = request.cookies.get("sjn_access", "").encode()
+        if compare_digest(cookie, self.expected.hexdigest().encode()):
+            await self.app(scope, receive, send)
+            return
+        if path == "/playground/" and request.method == "GET":
+            response = login_page()
+        else:
+            response = json_response(
+                {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Enter the workspace password.",
+                    }
+                },
+                401,
+            )
+        await response(scope, receive, send)
+
+
 def build_app(
     models: Mapping[str, Backend], config: ServerConfig, observer: Observer | None
 ) -> FastAPI:
     service = _Service(models, config, observer)
     app = FastAPI(title="SJN Grammar")
 
-    @app.middleware("http")
-    async def require_password(request: Request, call_next):
-        password = config.access_password
-        protected = config.playground and (
-            request.url.path == "/playground/"
-            or request.url.path.startswith("/playground/assets/")
-            or request.url.path.startswith("/playground/")
-            or request.url.path.startswith("/v1/")
-        )
-        if not password or not protected or request.url.path == "/playground/login":
-            return await call_next(request)
-        cookie = request.cookies.get("sjn_access", "")
-        expected = hmac.new(
-            password.encode(), b"sjn-session", hashlib.sha256
-        ).hexdigest()
-        if compare_digest(cookie, expected):
-            return await call_next(request)
-        if request.url.path == "/playground/" and request.method == "GET":
-            return login_page()
-        return json_response(
-            {
-                "error": {
-                    "code": "unauthorized",
-                    "message": "Enter the workspace password.",
-                }
-            },
-            401,
-        )
+    if config.playground and config.access_password:
+        app.add_middleware(_PreviewAccess, password=config.access_password)
 
     @app.get("/playground/login", include_in_schema=False)
     async def sign_in() -> Response:
@@ -283,7 +292,6 @@ def build_app(
             httponly=True,
             samesite="strict",
             secure=request.url.scheme == "https",
-            max_age=8 * 60 * 60,
         )
         response.headers["Cache-Control"] = "no-store"
         return response

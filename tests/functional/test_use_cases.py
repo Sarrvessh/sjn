@@ -70,7 +70,7 @@ def test_hosted_route_end_to_end_with_provider_response(monkeypatch) -> None:
         def __exit__(self, *args):
             pass
 
-        def read(self):
+        def read(self, maximum):
             return json.dumps(
                 {
                     "choices": [
