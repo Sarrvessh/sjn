@@ -1,0 +1,9 @@
+numpy==1.26.4
+transformers==4.45.2
+tokenizers==0.20.3
+xgrammar==0.2.9
+apache-tvm-ffi==0.1.16
+outlines==1.3.3
+outlines-core==0.2.14
+lm-format-enforcer==0.11.3
+psutil==7.0.0

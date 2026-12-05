@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv
+build
+dist
+tests
+benchmarks
+*.log
+.hypothesis
+.pytest_cache
+.mypy_cache
+.ruff_cache

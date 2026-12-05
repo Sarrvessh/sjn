@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SJN · Structured generation</title><link rel="stylesheet" href="./assets/styles.css"><script type="module" src="./assets/app.js"></script></head>
+<body><header class="topbar"><a class="brand" href="./">SJN <span>Grammar</span></a><span id="connection" role="status">Checking service…</span></header><main>
+<div class="title"><h1>From messy text.<br>To structured data.</h1><p>Define your answer. Generate with Tinsel Alpha.<br>Check the result against your schema.</p></div>
+<div class="workspace"><form id="controls" class="editor"><div class="section-heading"><h2>Request</h2><select id="example" aria-label="Load example"><option value="simple">Quick answer</option><option value="incident">Incident report</option></select></div>
+<label for="prompt">Source & instructions</label><textarea id="prompt" rows="5" required></textarea>
+<label for="schema">JSON Schema</label><textarea id="schema" rows="14" spellcheck="false" required></textarea>
+<div class="settings"><label for="limit">Token budget</label><input id="limit" type="number" min="1" max="2048" value="1800" required><span>Includes model reasoning</span></div>
+<div class="actions"><button id="hosted" class="primary" type="submit">Generate structured output</button><button id="stop" type="button" disabled>Stop</button></div><p id="feedback" role="status"></p></form>
+<section class="results" aria-label="Generation result"><div class="section-heading"><h2>Result</h2><span id="outcome" role="status">Ready</span></div><p id="validation">Your result will be checked against the schema.</p><pre id="output" tabindex="0">Choose an example or write your own request to begin.</pre><button id="copy" type="button" disabled>Copy JSON</button><p class="note">Your prompt and schema are sent to OpenRouter. Your API key stays on the server. Validation checks structure, not factual accuracy.</p></section></div>
+<footer>SJN Grammar <span>Structured generation workspace · Tinsel Alpha via OpenRouter</span></footer></main></body></html>

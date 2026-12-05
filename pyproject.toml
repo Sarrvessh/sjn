@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sjn-grammar"
+version = "0.1.0"
+description = "Grammar-constrained decoding for local language models"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Typing :: Typed",
+]
+dependencies = [
+    "fastapi>=0.115,<1",
+    "prometheus-client>=0.21,<1",
+    "pydantic>=2,<3",
+    "simplejson>=3.19,<4",
+    "uvicorn>=0.32,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2",
+    "hypothesis>=6",
+    "jsonschema>=4.18,<5",
+    "mypy>=1.13",
+    "pytest>=8",
+    "ruff>=0.9",
+    "tokenizers>=0.20,<1",
+]
+pydantic = ["pydantic>=2,<3"]
+transformers = ["torch>=2.2", "transformers>=4.37,<5"]
+server = [
+    "fastapi>=0.115,<1",
+    "prometheus-client>=0.21,<1",
+    "pydantic>=2,<3",
+    "simplejson>=3.19,<4",
+    "uvicorn>=0.32,<1",
+]
+telemetry = ["opentelemetry-api>=1.30,<2", "prometheus-client>=0.21,<1"]
+benchmark = ["jsonschema>=4.18,<5", "matplotlib>=3.8,<4", "psutil>=6,<8", "pydantic>=2,<3"]
+
+[project.scripts]
+sjn-grammar-server = "sjn_grammar.server.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sjn_grammar = ["py.typed", "playground/*.html", "playground/*.css", "playground/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+strict = true
